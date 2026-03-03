@@ -1,0 +1,64 @@
+{
+  "name": "cypress-json-html-reporter",
+  "version": "1.0.0",
+  "description": "A Cypress Mocha reporter that generates timestamped JSON test results and converts them into rich, interactive HTML reports with dashboards, error summaries, and execution history.",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
+    }
+  },
+  "bin": {
+    "cypress-json-html-reporter": "./dist/cjs/index.js"
+  },
+  "keywords": [
+    "cypress",
+    "cypress-reporter",
+    "reporter",
+    "mocha",
+    "json",
+    "html"
+  ],
+  "author": "Aswin Chembath",
+  "license": "MIT",
+  "homepage": "https://github.com/aswinchembath/cypress-json-html-reporter#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aswinchembath/cypress-json-html-reporter.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aswinchembath/cypress-json-html-reporter/issues"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "files": [
+    "dist",
+    "lib",
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "prepare": "npm run build",
+    "build:cjs": "shx rm -rf dist/cjs && shx mkdir -p dist/cjs && shx cp index.js dist/cjs/index.js && shx cp -R lib dist/cjs/lib",
+    "build:esm": "shx rm -rf dist/esm && shx mkdir -p dist/esm && babel index.js --out-file dist/esm/index.js --env-name esm && babel lib --out-dir dist/esm/lib --extensions \".js\" --env-name esm && node scripts/fix-esm-exports.js",
+    "build": "npm run build:cjs && npm run build:esm",
+    "test:cypress": "node scripts/run-cypress.js",
+    "test:report": "node index.js generate-html reports reports/test-report.html",
+    "test": "npm run build && npm run test:cypress && npm run test:report"
+  },
+  "peerDependencies": {
+    "mocha": ">=7.0.0"
+  },
+  "devDependencies": {
+    "@babel/cli": "^7.21.0",
+    "@babel/core": "^7.21.0",
+    "@babel/preset-env": "^7.21.0",
+    "cypress": "^13.17.0",
+    "shx": "^0.4.0"
+  }
+}
