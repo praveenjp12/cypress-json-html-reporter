@@ -9,8 +9,6 @@ A Cypress Mocha reporter that generates **timestamped JSON test results** and co
 - ✅ Generates a timestamped JSON file per test run
 - 📊 Converts JSON → a self-contained interactive HTML report
 - 🗂️ Suite-level and test-level pass/fail breakdowns
-- 🔴 Unique errors overview with occurrence counts
-- 📈 Historical execution trends with defect comparison
 - 🖼️ Screenshot embedding support
 - 🖥️ Console log capture support
 - 📦 Works with Cypress v12+
@@ -92,11 +90,6 @@ npx cypress-json-html-reporter generate-html <inputFolder> <outputFile> [history
 npx cypress-json-html-reporter generate-html reports reports/test-report.html
 ```
 
-**With historical tracking:**
-```bash
-npx cypress-json-html-reporter generate-html reports reports/test-report.html reports/history.json
-```
-
 ---
 
 ### Step 4 — Open the report
@@ -115,27 +108,6 @@ Add these to your `package.json`:
   "report": "cypress-json-html-reporter generate-html reports reports/test-report.html",
   "test:full": "npm run test && npm run report"
 }
-```
-
----
-
-## Generating Historical Reports
-
-To track pass/fail trends across runs, first generate an aggregate history record using the `HTMLReportGenerator` API:
-
-```js
-const { HTMLReportGenerator } = require("cypress-json-html-reporter");
-
-HTMLReportGenerator.generateAggregateHistory({
-  reportPaths: ["reports"],
-  historyPath: "reports/history.json",
-  maxHistory: 5
-});
-```
-
-Then pass the history file to the CLI:
-```bash
-npx cypress-json-html-reporter generate-html reports reports/test-report.html reports/history.json
 ```
 
 ---
@@ -161,6 +133,4 @@ await generator.convertJSONFolderToHTML("reports");
 
 The HTML report includes:
 - **Dashboard** — total/passed/failed counts with doughnut charts
-- **Test Details** — filterable/sortable table with timestamps, status, and errors
-- **Unique Errors** — deduplicated error listing with occurrence counts  
-- **Historical Execution** — accordion view of per-suite trends over time
+- **Test Details** — filterable/sortable table with timestamps, status, and errors 

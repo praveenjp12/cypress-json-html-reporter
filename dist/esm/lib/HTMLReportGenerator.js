@@ -141,25 +141,6 @@ class HTMLReportGenerator {
       return test;
     });
 
-    // Build Unique Errors table rows.
-    const errorCounts = this.testResults.reduce((acc, test) => {
-      if (test.errors) {
-        test.errors.forEach(error => {
-          const msg = error.message;
-          acc[msg] = (acc[msg] || 0) + 1;
-        });
-      }
-      return acc;
-    }, {});
-    const uniqueErrorsRows = Object.keys(errorCounts).map((errMsg, index) => {
-      const count = errorCounts[errMsg];
-      return `<tr class="error-row" data-error="${encodeURIComponent(errMsg)}" style="cursor: pointer;">
-                <td>${index + 1}</td>
-                <td>${this.escapeHtml(errMsg)}</td>
-                <td>${count}</td>
-              </tr>`;
-    }).join('');
-
     // Group historical data by suite to build an interactive accordion.
     let historicalBySuite = {};
     if (historyData && historyData.length > 0) {
@@ -228,58 +209,6 @@ class HTMLReportGenerator {
         historicalAccordionHTML += '</tbody></table></div></div>';
       });
       historicalAccordionHTML += '</div>';
-    }
-
-    // Build the tables container.
-    // If historical data exists and produced suite data, include the Historical Execution section;
-    // otherwise, only show the Unique Errors.
-    let tablesContainerHTML = '';
-    if (historyData && historyData.length > 0 && Object.keys(historicalBySuite).length > 0) {
-      tablesContainerHTML = `
-      <div class="tables-container">
-        <div class="unique-errors">
-          <h2>Unique Errors Overview</h2>
-          <table id="uniqueErrorsTable">
-            <thead>
-              <tr>
-                <th>SI NO</th>
-                <th>Error Message</th>
-                <th>Occurrence</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${uniqueErrorsRows}
-            </tbody>
-          </table>
-        </div>
-        <div class="historical-accordion-container">
-          <h2>Historical Execution by Suite</h2>
-          <p class="dot-legend"><span class="dot red-dot"></span> 🔴 Indicates the suite has New Issues, <span class="dot green-dot"></span> 🟢 Indicates the suite has Resolved Issues</p>
-          <button class="collapse-all-btn" onclick="collapseAllSuites()">Collapse All</button>
-          ${historicalAccordionHTML}
-        </div>
-      </div>
-    `;
-    } else {
-      tablesContainerHTML = `
-      <div class="tables-container">
-        <div class="unique-errors">
-          <h2>Unique Errors Overview</h2>
-          <table id="uniqueErrorsTable">
-            <thead>
-              <tr>
-                <th>SI NO</th>
-                <th>Error Message</th>
-                <th>Occurrence</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${uniqueErrorsRows}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
     }
 
     // Include a chart container for history trends if historical data is provided.
@@ -898,8 +827,6 @@ class HTMLReportGenerator {
       </div>
       <!-- History Chart (if available) -->
       ${historyChartHTML}
-      <!-- Tables Container: Unique Errors and Historical Execution Accordion -->
-      ${tablesContainerHTML}
     </div>
     <div id="TestDetails" class="tabcontent">
       <div class="filter-group">
