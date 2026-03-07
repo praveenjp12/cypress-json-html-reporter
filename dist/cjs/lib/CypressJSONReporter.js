@@ -61,6 +61,30 @@ class CypressJSONReporter extends Mocha.reporters.Base {
   }
 
   /**
+   * Reads the browser info written by the cypress.config.js before:run event.
+   */
+  readBrowserInfo(outputDir) {
+    const pathsToTry = [
+      path.join(outputDir, '.browser-info.json'),
+      path.join(process.cwd(), 'reports', '.browser-info.json')
+    ];
+
+    for (const p of pathsToTry) {
+      if (fs.existsSync(p)) {
+        try {
+          const info = JSON.parse(fs.readFileSync(p, 'utf8'));
+          if (info && info.browserName) {
+            return info.browserName.charAt(0).toUpperCase() + info.browserName.slice(1);
+          }
+        } catch (e) {
+          // Ignore
+        }
+      }
+    }
+    return process.env.CYPRESS_BROWSER || 'Desktop Browser';
+  }
+
+  /**
    * Reads the screenshot map written by the cypress.config.js after:screenshot event.
    * Returns a map of { key => absolutePath }.
    */
@@ -162,8 +186,8 @@ class CypressJSONReporter extends Mocha.reporters.Base {
     const executionEnd = new Date();
     const totalTimeMinutes = ((executionEnd - this.executionStartTime) / 60000).toFixed(2);
 
-    // Use environment variables or general Cypress config if available
-    const browserName = process.env.CYPRESS_BROWSER || 'Desktop Browser';
+    const outputDir = path.dirname(this.options.outputFile);
+    const browserName = this.readBrowserInfo(outputDir);
 
     const metadata = {
       executionId: this.executionId,
@@ -180,7 +204,6 @@ class CypressJSONReporter extends Mocha.reporters.Base {
 
     const fileTimestamp = this.formatDateForFilename(new Date());
     const fileName = `test-report-${fileTimestamp}.json`;
-    const outputDir = path.dirname(this.options.outputFile);
     const outputFile = path.join(outputDir, fileName);
 
     try {

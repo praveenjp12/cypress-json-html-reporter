@@ -28,6 +28,28 @@ function setupJsonHtmlReporterEvents(on, config) {
   const REPORTS_DIR = path.join(process.cwd(), "reports");
   const SCREENSHOT_MAP_FILE = path.join(REPORTS_DIR, ".screenshot-map.json");
   const VIDEO_MAP_FILE = path.join(REPORTS_DIR, ".video-map.json");
+  const BROWSER_INFO_FILE = path.join(REPORTS_DIR, ".browser-info.json");
+
+  // ── Browser Info ──────────────────────────────────────────────────────
+  on("before:browser:launch", (browser = {}, launchOptions) => {
+    ensureDir(REPORTS_DIR);
+    if (browser.name) {
+      fs.writeFileSync(BROWSER_INFO_FILE, JSON.stringify({
+        browserName: browser.name,
+        browserVersion: browser.version
+      }, null, 2));
+    }
+    return launchOptions;
+  });
+  on("before:run", details => {
+    if (details && details.browser && details.browser.name) {
+      ensureDir(REPORTS_DIR);
+      fs.writeFileSync(BROWSER_INFO_FILE, JSON.stringify({
+        browserName: details.browser.name,
+        browserVersion: details.browser.version
+      }, null, 2));
+    }
+  });
 
   // ── Screenshot Map ────────────────────────────────────────────────────
   on("after:screenshot", details => {
