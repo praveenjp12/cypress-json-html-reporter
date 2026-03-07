@@ -2,8 +2,9 @@
 import path from 'path';;
 import CypressJSONReporter from './lib/CypressJSONReporter.js';;
 import HTMLReportGenerator from './lib/HTMLReportGenerator.js';;
-export { CypressJSONReporter }
-export { HTMLReportGenerator };
+module.exports = CypressJSONReporter;
+module.exports.CypressJSONReporter = CypressJSONReporter;
+module.exports.HTMLReportGenerator = HTMLReportGenerator;
 
 /**
  * Prints the usage message and exits.
