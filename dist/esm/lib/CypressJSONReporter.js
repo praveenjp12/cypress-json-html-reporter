@@ -4,7 +4,8 @@ import Mocha from 'mocha';;
 const {
   EVENT_RUN_END,
   EVENT_TEST_PASS,
-  EVENT_TEST_FAIL
+  EVENT_TEST_FAIL,
+  EVENT_TEST_PENDING
 } = Mocha.Runner.constants;
 
 /**
@@ -13,6 +14,7 @@ const {
  *
  * Options:
  * - outputFile: the path where the JSON file is to be written.
+ * - screenshotOption: 'OnFailure' to embed screenshots, 'No' to skip.
  */
 class CypressJSONReporter extends Mocha.reporters.Base {
   constructor(runner, options) {
@@ -34,10 +36,13 @@ class CypressJSONReporter extends Mocha.reporters.Base {
     this.executionId = Date.now().toString();
     this.executionStartTime = new Date();
 
+    // Path to the shared screenshot map written by the Cypress plugin event
+    const outputDir = path.dirname(this.options.outputFile);
+    this.screenshotMapFile = path.join(outputDir, '.screenshot-map.json');
+
     // Ensure output directory exists
-    const dir = path.dirname(this.options.outputFile);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, {
+    if (!fs.existsSync(outputDir)) {
+      fs.mkdirSync(outputDir, {
         recursive: true
       });
     }
@@ -47,9 +52,43 @@ class CypressJSONReporter extends Mocha.reporters.Base {
     runner.on(EVENT_TEST_FAIL, (test, err) => {
       this.addTestResult(test, 'FAILED', err);
     });
+    runner.on(EVENT_TEST_PENDING, test => {
+      this.addTestResult(test, 'SKIPPED');
+    });
     runner.on(EVENT_RUN_END, () => {
       this.writeJSONReport();
     });
+  }
+
+  /**
+   * Reads the screenshot map written by the cypress.config.js after:screenshot event.
+   * Returns a map of { key => absolutePath }.
+   */
+  readScreenshotMap() {
+    if (fs.existsSync(this.screenshotMapFile)) {
+      try {
+        return JSON.parse(fs.readFileSync(this.screenshotMapFile, 'utf8'));
+      } catch (e) {
+        return {};
+      }
+    }
+    return {};
+  }
+
+  /**
+   * Converts an image file to a base64 data URL.
+   * Returns empty string if the file cannot be read.
+   */
+  imageToDataUrl(filePath) {
+    try {
+      const ext = path.extname(filePath).toLowerCase().replace('.', '');
+      const mimeType = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : 'image/png';
+      const data = fs.readFileSync(filePath);
+      return `data:${mimeType};base64,${data.toString('base64')}`;
+    } catch (e) {
+      console.warn(`[CypressJSONReporter] Could not read screenshot: ${filePath}`);
+      return '';
+    }
   }
   addTestResult(test, status, err = null) {
     const date = new Date();
@@ -75,9 +114,26 @@ class CypressJSONReporter extends Mocha.reporters.Base {
       });
     }
 
-    // In Cypress, screenshots are managed by Cypress automatically and aren't easily retrievable asynchronously in the reporter.
-    // The path would traditionally conform to Cypress naming schemes, but verifying availability in the reporter directly isn't precise.
+    // Look up screenshot from the shared map written by the cypress.config.js plugin event.
+    // Rules: PASSED → screenshot, FAILED → screenshot, SKIPPED → none.
+    // Key format:
+    //   passed  → "SuiteName -- TestName (passed)"  (from cy.screenshot in support/e2e.js)
+    //   failed  → "SuiteName -- TestName (failed)"  (Cypress auto-screenshot on failure)
     let screenshotPath = '';
+    if (status !== 'SKIPPED' && this.options.screenshotOption !== 'No') {
+      const screenshotMap = this.readScreenshotMap();
+      const suffix = status === 'PASSED' ? '(passed)' : '(failed)';
+      const expectedKey = `${suiteName} -- ${testTitle} ${suffix}`;
+      if (screenshotMap[expectedKey]) {
+        screenshotPath = this.imageToDataUrl(screenshotMap[expectedKey]);
+      } else {
+        // Fallback: find any key that includes the test title and the right status suffix
+        const matchedKey = Object.keys(screenshotMap).find(k => k.includes(testTitle) && k.includes(suffix));
+        if (matchedKey) {
+          screenshotPath = this.imageToDataUrl(screenshotMap[matchedKey]);
+        }
+      }
+    }
 
     // Cypress does not expose a straight forward `browser.getLogs` stream to the reporter.
     let browserConsoleLogs = [];

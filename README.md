@@ -31,16 +31,31 @@ npm install cypress-json-html-reporter --save-dev
 
 ```js
 const { defineConfig } = require("cypress");
+const { setupJsonHtmlReporterEvents } = require("cypress-json-html-reporter/plugin");
 
 module.exports = defineConfig({
   e2e: {
     reporter: "cypress-json-html-reporter",
     reporterOptions: {
-      outputFile: "reports/test-report.json"
+      outputFile: "reports/test-report.json",
+      screenshotOption: "always"
     },
-    setupNodeEvents(on, config) {},
+    video: true,
+    setupNodeEvents(on, config) {
+      // Connect the reporter's plugin events
+      setupJsonHtmlReporterEvents(on, config);
+    },
   },
 });
+```
+
+### Step 2 — Configure the Support File
+
+To reliably capture screenshots for passing tests along with Cypress's native failure screenshots, add this rule to `cypress/support/e2e.js`:
+
+```js
+// Import the global afterEach hook
+import 'cypress-json-html-reporter/support';
 ```
 
 **Reporter Options:**

@@ -8,6 +8,14 @@
     ".": {
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.js"
+    },
+    "./plugin": {
+      "import": "./dist/esm/plugin.js",
+      "require": "./dist/cjs/plugin.js"
+    },
+    "./support": {
+      "import": "./dist/esm/support.js",
+      "require": "./dist/cjs/support.js"
     }
   },
   "bin": {
@@ -29,14 +37,16 @@
     "dist",
     "lib",
     "index.js",
+    "plugin.js",
+    "support.js",
     "README.md",
     "LICENSE"
   ],
   "sideEffects": false,
   "scripts": {
     "prepare": "npm run build",
-    "build:cjs": "shx rm -rf dist/cjs && shx mkdir -p dist/cjs && shx cp index.js dist/cjs/index.js && shx cp -R lib dist/cjs/lib",
-    "build:esm": "shx rm -rf dist/esm && shx mkdir -p dist/esm && babel index.js --out-file dist/esm/index.js --env-name esm && babel lib --out-dir dist/esm/lib --extensions \".js\" --env-name esm && node scripts/fix-esm-exports.js",
+    "build:cjs": "shx rm -rf dist/cjs && shx mkdir -p dist/cjs && shx cp index.js dist/cjs/index.js && shx cp plugin.js dist/cjs/plugin.js && shx cp support.js dist/cjs/support.js && shx cp -R lib dist/cjs/lib",
+    "build:esm": "shx rm -rf dist/esm && shx mkdir -p dist/esm && babel index.js --out-file dist/esm/index.js --env-name esm && babel plugin.js --out-file dist/esm/plugin.js --env-name esm && babel support.js --out-file dist/esm/support.js --env-name esm && babel lib --out-dir dist/esm/lib --extensions \".js\" --env-name esm && node scripts/fix-esm-exports.js",
     "build": "npm run build:cjs && npm run build:esm",
     "test:cypress": "node scripts/run-cypress.js",
     "test:report": "node index.js generate-html reports reports/test-report.html",

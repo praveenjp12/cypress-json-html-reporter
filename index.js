@@ -3,7 +3,9 @@ const path = require('path');
 const CypressJSONReporter = require('./lib/CypressJSONReporter.js');
 const HTMLReportGenerator = require('./lib/HTMLReportGenerator.js');
 
-module.exports = { CypressJSONReporter, HTMLReportGenerator };
+module.exports = CypressJSONReporter;
+module.exports.CypressJSONReporter = CypressJSONReporter;
+module.exports.HTMLReportGenerator = HTMLReportGenerator;
 
 /**
  * Prints the usage message and exits.

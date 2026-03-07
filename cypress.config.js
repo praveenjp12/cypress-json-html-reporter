@@ -63,7 +63,9 @@ module.exports = defineConfig({
         },
         specPattern: "cypress/e2e/**/*.spec.js",
         supportFile: "cypress/support/e2e.js",
-        video: true
+        video: true,
+        screenshotsFolder: "reports/screenshots",
+        videosFolder: "reports/videos"
     },
 });
 

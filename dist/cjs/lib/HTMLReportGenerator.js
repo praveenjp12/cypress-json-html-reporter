@@ -82,6 +82,18 @@ class HTMLReportGenerator {
           console.error('Error reading history file:', error);
         }
       }
+      // Read the video map written by cypress.config.js after:spec handler
+      const VIDEO_MAP_FILE = path.join(folderPath, '.video-map.json');
+      if (fs.existsSync(VIDEO_MAP_FILE)) {
+        try {
+          this.videoMap = JSON.parse(fs.readFileSync(VIDEO_MAP_FILE, 'utf8'));
+        } catch (e) {
+          this.videoMap = {};
+        }
+      } else {
+        this.videoMap = {};
+      }
+
       this.generateHTMLReport(historyData);
     } catch (error) {
       console.error('Error converting JSON to HTML:', error);
@@ -98,11 +110,11 @@ class HTMLReportGenerator {
     };
 
     // Format the start and end date into the desired format: "Tue, 08 Apr 2025 21:16:16 GMT"
-    const startDateStr = (metadata.executionStartTime !== 'N/A') 
-      ? new Date(metadata.executionStartTime).toUTCString() 
+    const startDateStr = (metadata.executionStartTime !== 'N/A')
+      ? new Date(metadata.executionStartTime).toUTCString()
       : 'N/A';
-    const endDateStr = (metadata.executionEndTime !== 'N/A') 
-      ? new Date(metadata.executionEndTime).toUTCString() 
+    const endDateStr = (metadata.executionEndTime !== 'N/A')
+      ? new Date(metadata.executionEndTime).toUTCString()
       : 'N/A';
 
     // Compute suite statistics for current run
@@ -123,12 +135,18 @@ class HTMLReportGenerator {
     const failedSuiteCount = Object.keys(suiteStats).filter(suite => suiteStats[suite].failed > 0).length;
     const passedSuiteCount = totalSuiteCount - failedSuiteCount;
 
-    // Process test results to embed screenshots as data URLs.
+    // Process test results to embed screenshots and videos as data URLs.
+    const videoMap = this.videoMap || {};
     const processedTestResults = this.testResults.map(test => {
       if (test.screenshot && !test.screenshot.startsWith('data:')) {
         const dataUrl = this.embedScreenshot(test.screenshot);
-        if (dataUrl) {
-          test.screenshot = dataUrl;
+        if (dataUrl) test.screenshot = dataUrl;
+      }
+      // For FAILED tests: embed video as base64 data URL if available
+      if (test.status === 'FAILED' && !test.video) {
+        const videoPath = videoMap[test.suiteName];
+        if (videoPath) {
+          test.video = this.embedVideo(videoPath);
         }
       }
       return test;
@@ -628,6 +646,10 @@ class HTMLReportGenerator {
       background-color: #f8d7da !important;
       color: #721c24 !important;
     }
+    #TestDetails td.skipped {
+      background-color: #fff3cd !important;
+      color: #856404 !important;
+    }
     #TestDetails tbody tr:hover {
       background-color: #f5f5f5;
     }
@@ -693,6 +715,17 @@ class HTMLReportGenerator {
     }
     .thumbnail:hover {
       opacity: 0.8;
+    }
+    .video-thumb {
+      max-width: 160px;
+      max-height: 90px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: 2px solid var(--table-border);
+      transition: opacity 0.3s;
+    }
+    .video-thumb:hover {
+      opacity: 0.85;
     }
     /* Modal Styles */
     .modal, .chart-modal {
@@ -842,6 +875,10 @@ class HTMLReportGenerator {
             <h3>Failed</h3>
             <p>${summary.failed}</p>
           </div>
+          <div class="card" onclick="filterByStatus('SKIPPED')" title="View Skipped Tests">
+            <h3>Skipped</h3>
+            <p>${summary.skipped}</p>
+          </div>
         </div>
       </div>
       <!-- Suite Information Group -->
@@ -894,6 +931,7 @@ class HTMLReportGenerator {
             <th>Status <span class="filter-icon" onclick="openFilterMenu(event, 3)">&#x1F50D;</span></th>
             <th>Error <span class="filter-icon" onclick="openFilterMenu(event, 4)">&#x1F50D;</span></th>
             <th>Screenshot</th>
+            <th>Video</th>
           </tr>
         </thead>
         <tbody id="tableBody">
@@ -992,11 +1030,15 @@ class HTMLReportGenerator {
         if (dataUrl) {
           screenshotHTML = \`<img src="\${dataUrl}" class="thumbnail" alt="Screenshot for \${escapeHtml(test.testName)}" onclick="openModal(this.src)">\`;
         }
+        let videoHTML = 'No Video';
+        if (test.status === 'FAILED' && test.video && test.video.startsWith('data:')) {
+          videoHTML = '<video class="video-thumb" controls preload="none"><source src="' + test.video + '" type="video/mp4"></video>';
+        }
         html += \`<tr data-suite="\${escapeHtml(test.suiteName || '')}" data-test-name="\${escapeHtml(test.testName || '')}" data-status="\${test.status || ''}" data-error="\${escapeHtml(test.errors ? test.errors.map(e => e.message).join(' | ') : '')}">
           <td>\${test.timestamp || ''}</td>
           <td class="suite-cell">\${escapeHtml(test.suiteName || '')}</td>
           <td>\${escapeHtml(test.testName || '')}</td>
-          <td class="\${test.status === 'PASSED' ? 'passed' : test.status === 'FAILED' ? 'failed' : ''}">\${test.status || ''}</td>
+          <td class="\${test.status === 'PASSED' ? 'passed' : test.status === 'FAILED' ? 'failed' : test.status === 'SKIPPED' ? 'skipped' : ''}">\${test.status || ''}</td>
           <td class="error-cell">
             \${test.errors ? test.errors.map((error, idx) => \`
               <div class="error-block">
@@ -1005,6 +1047,7 @@ class HTMLReportGenerator {
               </div>\`).join('') : ''}
           </td>
           <td>\${screenshotHTML}</td>
+          <td>\${videoHTML}</td>
         </tr>\`;
       });
       tbody.innerHTML = html;
@@ -1250,6 +1293,7 @@ class HTMLReportGenerator {
         'th { background-color: #420c5a; color: #fff; font-weight: bold; }' +
         'td.passed { background-color: #d4edda; color: #155724; }' +
         'td.failed { background-color: #f8d7da; color: #721c24; }' +
+        'td.skipped { background-color: #fff3cd; color: #856404; }' +
         '</style>';
       
       let htmlTable = '<table><thead><tr><th>Timestamp (GMT)</th><th>Suite Name</th><th>Test Name</th><th>Status</th><th>Error</th></tr></thead><tbody>';
@@ -1273,6 +1317,8 @@ class HTMLReportGenerator {
           statusCell = '<td class="passed">' + (test.status || '') + '</td>';
         } else if (test.status === 'FAILED') {
           statusCell = '<td class="failed">' + (test.status || '') + '</td>';
+        } else if (test.status === 'SKIPPED') {
+          statusCell = '<td class="skipped">' + (test.status || '') + '</td>';
         } else {
           statusCell = '<td>' + (test.status || '') + '</td>';
         }
@@ -1334,10 +1380,10 @@ class HTMLReportGenerator {
         modalChartInstance = new Chart(ctx, {
           type: 'pie',
           data: {
-            labels: ['Passed', 'Failed'],
+            labels: ['Passed', 'Failed', 'Skipped'],
             datasets: [{
-              data: [${summary.passed}, ${summary.failed}],
-              backgroundColor: ['#28a745', '#dc3545']
+              data: [${summary.passed}, ${summary.failed}, ${summary.skipped}],
+              backgroundColor: ['#28a745', '#dc3545', '#ffc107']
             }]
           },
           options: {
@@ -1440,10 +1486,10 @@ class HTMLReportGenerator {
       statusChartInstance = new Chart(ctx, {
         type: 'pie',
         data: {
-          labels: ['Passed', 'Failed'],
+          labels: ['Passed', 'Failed', 'Skipped'],
           datasets: [{
-            data: [${summary.passed}, ${summary.failed}],
-            backgroundColor: ['#28a745', '#dc3545']
+            data: [${summary.passed}, ${summary.failed}, ${summary.skipped}],
+            backgroundColor: ['#28a745', '#dc3545', '#ffc107']
           }]
         },
         options: {
@@ -1683,7 +1729,26 @@ class HTMLReportGenerator {
     const total = this.testResults.length;
     const passed = this.testResults.filter(test => test.status === 'PASSED').length;
     const failed = this.testResults.filter(test => test.status === 'FAILED').length;
-    return { total, passed, failed };
+    const skipped = this.testResults.filter(test => test.status === 'SKIPPED').length;
+    return { total, passed, failed, skipped };
+  }
+
+  /**
+   * Converts a video file to a base64 data URL.
+   * Returns null if the file cannot be read.
+   */
+  embedVideo(videoPath) {
+    try {
+      if (fs.existsSync(videoPath)) {
+        const ext = path.extname(videoPath).toLowerCase();
+        const mimeType = ext === '.webm' ? 'video/webm' : 'video/mp4';
+        const videoData = fs.readFileSync(videoPath);
+        return `data:${mimeType};base64,${videoData.toString('base64')}`;
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
   }
 
   embedScreenshot(screenshotPath) {
