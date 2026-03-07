@@ -149,9 +149,3 @@ The HTML report includes:
 - **Test Details** — filterable/sortable table with timestamps, status, and errors
 - **Unique Errors** — deduplicated error listing with occurrence counts  
 - **Historical Execution** — accordion view of per-suite trends over time
-
----
-
-## License
-
-MIT © [Aswin Chembath](https://github.com/aswinchembath)

@@ -15,7 +15,7 @@ function printUsageAndExit() {
 
 // Run CLI mode only if the first CLI argument is "generate-html"
 if (process.argv[2] === 'generate-html') {
-  console.log('Running CLI mode for wdio-json-html-reporter.');
+  console.log('Running CLI mode for cypress-json-html-reporter.');
   try {
     // process.argv[0] is "node", [1] is this file's path,
     // so our command and parameters start at index 2.

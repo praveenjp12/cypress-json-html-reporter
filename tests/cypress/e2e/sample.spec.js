@@ -10,4 +10,9 @@ describe('Cypress JSON HTML Reporter Validation Suite', () => {
         expect(true).to.be.false;
     });
 
+    it('captures an intentional failure for reporting', () => {
+        // This test will fail so the reporter catches the err and stacks.
+        expect(true).to.be.false;
+    });
+
 });
