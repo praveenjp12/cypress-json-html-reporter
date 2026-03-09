@@ -1,6 +1,6 @@
 {
   "name": "cypress-json-html-reporter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A Cypress Mocha reporter that generates timestamped JSON test results and converts them into rich, interactive HTML reports with dashboards, error summaries, and execution history.",
   "main": "./dist/cjs/index.js",
   "module": "./dist/esm/index.js",
