@@ -85,17 +85,6 @@ class HTMLReportGenerator {
           console.error('Error reading history file:', error);
         }
       }
-      // Read the video map written by cypress.config.js after:spec handler
-      const VIDEO_MAP_FILE = path.join(folderPath, '.video-map.json');
-      if (fs.existsSync(VIDEO_MAP_FILE)) {
-        try {
-          this.videoMap = JSON.parse(fs.readFileSync(VIDEO_MAP_FILE, 'utf8'));
-        } catch (e) {
-          this.videoMap = {};
-        }
-      } else {
-        this.videoMap = {};
-      }
       this.generateHTMLReport(historyData);
 
       // Clean up individual JSON files after they were merged
@@ -246,177 +235,343 @@ class HTMLReportGenerator {
   <meta charset="UTF-8">
   <title>Cypress Test Execution Report</title>
   <style>
-    /* Modernized Global Styles */
+    /* Modern Cypress-Inspired Styles */
     :root {
-      --background-color: #f9f9fb;
-      --header-bg: linear-gradient(135deg, #7a3d07, #48146f);
-      --header-text: #f1f1f7;
-      --nav-bg: #2a0e3a;
-      --nav-btn-color: #f1f1f7;
-      --nav-btn-hover: #d78b2f;
-      --card-bg: #ffffff;
-      --card-shadow: 0 2px 6px rgba(0,0,0,0.08);
-      --card-hover-shadow: 0 4px 12px rgba(0,0,0,0.12);
-      --text-color: #2c2c2c;
-      --subtext-color: #636363;
-      --button-bg: #3d1a59;
-      --button-bg-hover: #d78b2f;
-      --table-border: #e0e0e0;
-      --table-header-bg: #420c5a;
-      --table-text: #1a001f;
+      /* Primary Colors */
+      --ocean-blue: #4A90E2;
+      --mint-green: #69D2B8;
+      --charcoal: #2C3E50;
+      
+      /* Secondary Colors */
+      --light-ocean: #6BA5E7;
+      --deep-ocean: #3A7BC8;
+      --soft-mint: #7FDDC4;
+      --deep-mint: #5BC4A8;
+      
+      /* Neutral Colors */
+      --background-color: #F8F9FA;
+      --card-bg: #FFFFFF;
+      --border-light: #E1E4E8;
+      --border-medium: #D1D5DA;
+      --text-primary: #2C3E50;
+      --text-secondary: #6C757D;
+      --text-muted: #95A5A6;
+      
+      /* Status Colors */
+      --success-color: #69D2B8;
+      --error-color: #E74C3C;
+      --warning-color: #F39C12;
+      --info-color: #4A90E2;
+      
+      /* Shadows */
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.12);
+      --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.15);
+      --shadow-hover: 0 8px 16px rgba(74, 144, 226, 0.2);
+      
+      /* Border Radius */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      
+      /* Typography */
+      --font-primary: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'Courier New', Consolas, Monaco, monospace;
+      
+      /* Transitions */
+      --transition-standard: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      
+      /* Legacy compatibility */
+      --text-color: var(--text-primary);
+      --subtext-color: var(--text-secondary);
+      --card-shadow: var(--shadow-md);
+      --card-hover-shadow: var(--shadow-hover);
+      --table-border: var(--border-light);
+      --table-header-bg: var(--charcoal);
+      --table-text: var(--text-primary);
       --table-row-hover: #f5f5f5;
-      --filter-menu-border: #ddd;
-      --filter-menu-bg: #ffffff;
-      --primary-font: 'Roboto', sans-serif;
-      --border-radius: 8px;
+      --filter-menu-border: var(--border-medium);
+      --filter-menu-bg: var(--card-bg);
+      --border-radius: var(--radius-md);
     }
     body {
-      font-family: var(--primary-font);
+      font-family: var(--font-primary);
       margin: 0;
       padding: 0;
       background-color: var(--background-color);
-      color: var(--text-color);
-      transition: background-color 0.3s;
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
     .header {
-      background: var(--header-bg);
-      color: var(--header-text);
-      padding: 30px;
+      background: linear-gradient(135deg, var(--ocean-blue) 0%, var(--mint-green) 100%);
+      color: #FFFFFF;
+      padding: 48px 32px;
       text-align: center;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
     }
-    /* New header details styling */
+    .header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+      opacity: 0.3;
+      pointer-events: none;
+    }
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin: 0 0 24px 0;
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
     .header-details {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 20px;
+      gap: 16px;
       font-size: 0.9em;
-      margin-top: 15px;
+      margin-top: 24px;
+      position: relative;
+      z-index: 1;
     }
     .header-details .detail-item {
-      background: rgba(255, 255, 255, 0.15);
-      padding: 10px 15px;
-      border-radius: var(--border-radius);
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transition: var(--transition-standard);
+    }
+    .header-details .detail-item:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
     }
     .header-details .detail-item .label {
-      font-weight: bold;
+      font-weight: 600;
+      margin-right: 8px;
     }
     .nav {
       display: flex;
       justify-content: center;
-      background-color: var(--nav-bg);
+      background-color: var(--charcoal);
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
     .nav button {
       background: none;
       border: none;
-      color: var(--nav-btn-color);
-      padding: 15px 30px;
+      color: #FFFFFF;
+      padding: 16px 32px;
       font-size: 1em;
+      font-weight: 500;
       cursor: pointer;
-      transition: background 0.3s, border-bottom 0.3s;
+      transition: var(--transition-standard);
+      position: relative;
+      border-bottom: 3px solid transparent;
     }
-    .nav button:hover,
+    .nav button::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 3px;
+      background: var(--ocean-blue);
+      transition: var(--transition-standard);
+      transform: translateX(-50%);
+    }
+    .nav button:hover::after {
+      width: 80%;
+    }
+    .nav button:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
     .nav button.active {
-      background-color: var(--nav-btn-hover);
-      border-bottom: 3px solid var(--button-bg);
+      background-color: rgba(74, 144, 226, 0.2);
+      border-bottom-color: var(--ocean-blue);
+    }
+    .nav button.active::after {
+      width: 100%;
     }
     .container {
-      padding: 30px;
+      padding: 32px;
     }
     .tabcontent {
       display: none;
       animation: fadeIn 0.5s;
     }
     @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    @keyframes slideIn {
+      from {
+        transform: translateX(-20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
     }
     /* Modern Dashboard Styles */
     #Dashboard {
-      background: var(--card-bg);
-      border-radius: var(--border-radius);
-      padding: 30px;
-      box-shadow: var(--card-shadow);
-      margin-bottom: 30px;
+      background: transparent;
+      border-radius: 0;
+      padding: 32px;
+      box-shadow: none;
+      margin-bottom: 0;
     }
     #Dashboard .cards-group {
-      margin-bottom: 30px;
+      margin-bottom: 48px;
     }
     #Dashboard .cards-group h2 {
       text-align: center;
-      margin-bottom: 20px;
-      font-size: 1.5em;
-      color: var(--text-color);
+      margin-bottom: 32px;
+      font-size: 1.75em;
+      font-weight: 600;
+      color: var(--text-primary);
+      position: relative;
+      padding-bottom: 16px;
+    }
+    #Dashboard .cards-group h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--ocean-blue), var(--mint-green));
+      border-radius: 2px;
     }
     #Dashboard .cards {
       display: flex;
-      gap: 20px;
+      gap: 24px;
       flex-wrap: wrap;
       justify-content: center;
     }
     #Dashboard .card {
       background: var(--card-bg);
-      border-radius: var(--border-radius);
-      padding: 20px;
-      box-shadow: var(--card-shadow);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-md);
       text-align: center;
       cursor: pointer;
-      transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+      transition: var(--transition-standard);
       flex: 1 1 200px;
-      max-width: 250px;
+      max-width: 280px;
+      border: 1px solid var(--border-light);
+      position: relative;
+      overflow: hidden;
+    }
+    #Dashboard .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--ocean-blue), var(--mint-green));
+      transform: scaleX(0);
+      transition: var(--transition-standard);
+    }
+    #Dashboard .card:hover::before {
+      transform: scaleX(1);
     }
     #Dashboard .card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--card-hover-shadow);
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--ocean-blue);
     }
     #Dashboard .card h3 {
-      margin: 0 0 8px;
-      font-size: 1.1em;
-      color: var(--subtext-color);
+      margin: 0 0 12px;
+      font-size: 1em;
+      color: var(--text-secondary);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
     #Dashboard .card p {
       margin: 0;
-      font-size: 2em;
-      color: var(--text-color);
-      font-weight: bold;
+      font-size: 2.5em;
+      color: var(--ocean-blue);
+      font-weight: 700;
+      line-height: 1;
     }
     /* Modern Charts Row */
     .charts-row {
       display: flex;
       justify-content: space-around;
-      gap: 20px;
-      margin: 30px 0;
+      gap: 24px;
+      margin: 48px 0;
       flex-wrap: wrap;
     }
     .chart-container {
       background: var(--card-bg);
-      border-radius: var(--border-radius);
-      padding: 20px;
-      box-shadow: var(--card-shadow);
-      flex: 1 1 300px;
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+      flex: 1 1 400px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      border: 1px solid var(--border-light);
+      transition: var(--transition-standard);
+    }
+    .chart-container:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
     }
     .chart-container canvas {
       width: 100%;
       height: auto;
-      max-height: 280px;
+      max-height: 300px;
     }
     .expand-btn {
-      margin-top: 10px;
-      padding: 8px 16px;
+      margin-top: 16px;
+      padding: 10px 20px;
       font-size: 0.9em;
+      font-weight: 600;
       cursor: pointer;
-      border: none;
-      background-color: var(--button-bg);
-      color: var(--header-text);
-      border-radius: var(--border-radius);
-      transition: background 0.3s;
+      border: 2px solid var(--ocean-blue);
+      background-color: transparent;
+      color: var(--ocean-blue);
+      border-radius: var(--radius-md);
+      transition: var(--transition-standard);
     }
     .expand-btn:hover {
-      background-color: var(--button-bg-hover);
+      background-color: var(--ocean-blue);
+      color: #FFFFFF;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
     }
     /* Modern Tables Container */
     .tables-container {
@@ -525,124 +680,174 @@ class HTMLReportGenerator {
       z-index: 2;
     }
     .collapse-all-btn {
-      margin-bottom: 15px;
-      padding: 8px 16px;
+      margin-bottom: 16px;
+      padding: 10px 20px;
       font-size: 0.9em;
+      font-weight: 600;
       cursor: pointer;
       border: none;
-      background-color: var(--button-bg);
-      color: var(--header-text);
-      border-radius: var(--border-radius);
-      transition: background 0.3s;
+      background-color: var(--ocean-blue);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      transition: var(--transition-standard);
+      box-shadow: var(--shadow-sm);
     }
     .collapse-all-btn:hover {
-      background-color: var(--button-bg-hover);
+      background-color: var(--light-ocean);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
     }
     /* Modern Test Details Styles */
     #TestDetails {
       background: var(--card-bg);
-      padding: 30px;
-      border-radius: var(--border-radius);
-      box-shadow: var(--card-shadow);
-      margin-top: 30px;
+      padding: 32px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      margin-top: 32px;
+      border: 1px solid var(--border-light);
     }
     #TestDetails table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 20px;
+      margin-top: 24px;
       font-size: 0.95em;
       table-layout: auto;
+      border-radius: var(--radius-md);
+      overflow: hidden;
     }
-    #TestDetails th, #TestDetails td {
-      border: 1px solid var(--table-border);
-      padding: 12px;
+    #TestDetails th,
+    #TestDetails td {
+      border: 1px solid var(--border-light);
+      padding: 14px 16px;
       text-align: left;
-      color: var(--table-text);
+      color: var(--text-primary);
       word-wrap: break-word;
       white-space: normal;
       overflow-wrap: break-word;
     }
-    /* Updated Table Header for Timestamp (GMT) */
-    #TestDetails th:first-child {
-      background-color: var(--table-header-bg);
-      font-weight: 600;
-    }
     #TestDetails th {
-      background-color: var(--table-header-bg);
-      color: #fff;
-      padding: 12px;
+      background-color: var(--charcoal);
+      color: #FFFFFF;
+      font-weight: 600;
       text-align: center;
-      border: 1px solid var(--table-border);
+      border: 1px solid var(--charcoal);
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
     #TestDetails td.passed {
-      background-color: #d4edda !important;
-      color: #155724 !important;
+      background-color: rgba(105, 210, 184, 0.15) !important;
+      color: var(--deep-mint) !important;
+      font-weight: 600;
     }
     #TestDetails td.failed {
-      background-color: #f8d7da !important;
-      color: #721c24 !important;
+      background-color: rgba(231, 76, 60, 0.15) !important;
+      color: var(--error-color) !important;
+      font-weight: 600;
     }
     #TestDetails td.skipped {
-      background-color: #fff3cd !important;
-      color: #856404 !important;
+      background-color: rgba(243, 156, 18, 0.15) !important;
+      color: var(--warning-color) !important;
+      font-weight: 600;
+    }
+    #TestDetails tbody tr {
+      transition: var(--transition-standard);
     }
     #TestDetails tbody tr:hover {
-      background-color: #f5f5f5;
+      background-color: rgba(74, 144, 226, 0.05);
+      transform: scale(1.01);
+    }
+    #TestDetails tbody tr:nth-child(even) {
+      background-color: #FAFBFC;
     }
     .filter-group {
       display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
+      gap: 12px;
+      margin-bottom: 24px;
       align-items: center;
     }
     .filter-group input {
-      padding: 12px;
-      border: 1px solid #ccc;
-      border-radius: var(--border-radius);
+      padding: 12px 16px;
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
       flex: 1;
       font-size: 1em;
+      transition: var(--transition-standard);
+      font-family: var(--font-primary);
+    }
+    .filter-group input:focus {
+      outline: none;
+      border-color: var(--ocean-blue);
+      box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
     }
     .filter-group button {
-      padding: 12px 20px;
+      padding: 12px 24px;
       border: none;
-      background-color: var(--button-bg);
-      color: var(--header-text);
-      border-radius: var(--border-radius);
+      background-color: var(--ocean-blue);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
       cursor: pointer;
       font-size: 1em;
-      transition: background 0.3s;
+      font-weight: 600;
+      transition: var(--transition-standard);
+      box-shadow: var(--shadow-sm);
     }
     .filter-group button:hover {
-      background-color: var(--button-bg-hover);
+      background-color: var(--light-ocean);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
     }
-    /* Filter Menu Styles remain similar */
+    .filter-group button:active {
+      background-color: var(--deep-ocean);
+      transform: translateY(0);
+    }
+    /* Filter Menu Styles */
     .filter-icon {
       margin-left: 5px;
       cursor: pointer;
       font-size: 0.9em;
-      color: #555;
+      color: var(--text-secondary);
+      transition: var(--transition-standard);
+    }
+    .filter-icon:hover {
+      color: var(--ocean-blue);
     }
     .filter-menu {
       position: absolute;
-      background: var(--filter-menu-bg);
-      border: 1px solid var(--filter-menu-border);
-      padding: 12px;
-      border-radius: var(--border-radius);
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      background: var(--card-bg);
+      border: 1px solid var(--border-medium);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
       z-index: 1000;
+      min-width: 200px;
+      max-height: 400px;
+      overflow-y: auto;
     }
     .filter-menu label {
       display: block;
-      margin: 6px 0;
+      margin: 8px 0;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      transition: var(--transition-standard);
+      cursor: pointer;
+    }
+    .filter-menu label:hover {
+      background-color: rgba(74, 144, 226, 0.1);
     }
     .filter-menu button {
-      margin-top: 10px;
-      padding: 8px 12px;
+      margin-top: 12px;
+      padding: 8px 16px;
       border: none;
-      background-color: var(--button-bg);
-      color: var(--header-text);
-      border-radius: var(--border-radius);
+      background-color: var(--ocean-blue);
+      color: #FFFFFF;
+      border-radius: var(--radius-sm);
       cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition-standard);
+    }
+    .filter-menu button:hover {
+      background-color: var(--light-ocean);
     }
     .thumbnail {
       max-width: 100px;
@@ -664,22 +869,28 @@ class HTMLReportGenerator {
       opacity: 0.85;
     }
     /* Modal Styles */
-    .modal, .chart-modal {
+    .modal,
+    .chart-modal {
       display: none;
       position: fixed;
-      z-index: 1000;
+      z-index: 2000;
       left: 0;
       top: 0;
       width: 100%;
       height: 100%;
       overflow: auto;
-      background-color: rgba(0,0,0,0.8);
+      background-color: rgba(44, 62, 80, 0.85);
+      backdrop-filter: blur(8px);
+      animation: fadeIn 0.3s ease-out;
     }
     .modal-content {
-      margin: auto;
+      margin: 5% auto;
       display: block;
       max-width: 90%;
-      max-height: 90%;
+      max-height: 85%;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xl);
+      animation: slideIn 0.3s ease-out;
     }
     .chart-modal-content {
       margin: auto;
@@ -689,15 +900,37 @@ class HTMLReportGenerator {
       width: 90vmin;
       height: 90vmin;
       position: relative;
+      background: var(--card-bg);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      box-shadow: var(--shadow-xl);
     }
-    .close, .chart-close {
+    .close,
+    .chart-close {
       position: absolute;
       top: 20px;
       right: 30px;
-      color: var(--header-text);
+      color: #FFFFFF;
       font-size: 40px;
       font-weight: bold;
       cursor: pointer;
+      transition: var(--transition-standard);
+      z-index: 2001;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.3);
+      line-height: 1;
+      padding: 0;
+      margin: 0;
+    }
+    .close:hover,
+    .chart-close:hover {
+      background: var(--ocean-blue);
+      transform: rotate(90deg);
     }
     .error-cell {
       max-width: 200px;
@@ -732,39 +965,50 @@ class HTMLReportGenerator {
     /* Pagination Styles */
     .pagination {
       text-align: center;
-      margin-top: 30px;
+      margin-top: 32px;
     }
     .pagination button {
-      background-color: var(--button-bg);
-      color: var(--header-text);
+      background-color: var(--ocean-blue);
+      color: #FFFFFF;
       border: none;
-      padding: 10px 14px;
+      padding: 10px 16px;
       margin: 0 4px;
-      border-radius: var(--border-radius);
+      border-radius: var(--radius-md);
       cursor: pointer;
-      transition: background 0.3s;
+      font-weight: 600;
+      transition: var(--transition-standard);
+      box-shadow: var(--shadow-sm);
     }
-    .pagination button:hover {
-      background-color: var(--button-bg-hover);
+    .pagination button:hover:not(:disabled) {
+      background-color: var(--light-ocean);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .pagination button:active:not(:disabled) {
+      background-color: var(--deep-ocean);
+      transform: translateY(0);
     }
     .pagination button:disabled {
-      opacity: 0.6;
+      opacity: 0.5;
       cursor: not-allowed;
+      transform: none;
     }
     .pagination .page-number {
-      background-color: #e0e0e0;
-      color: #555;
+      background-color: var(--border-light);
+      color: var(--text-primary);
       font-size: 0.9em;
-      padding: 6px 8px;
-      margin: 0 2px;
-      border-radius: 4px;
-      min-width: 24px;
+      padding: 8px 12px;
+      margin: 0 4px;
+      border-radius: var(--radius-sm);
+      min-width: 36px;
+      font-weight: 500;
     }
-    .pagination .page-number:hover {
-      background-color: #d0d0d0;
+    .pagination .page-number:hover:not(:disabled) {
+      background-color: var(--ocean-blue);
+      color: #FFFFFF;
     }
     .pagination .page-number:disabled {
-      opacity: 0.6;
+      opacity: 0.5;
       cursor: not-allowed;
     }
     /* Common Table Header Style Override */
@@ -774,6 +1018,71 @@ class HTMLReportGenerator {
       padding: 12px !important;
       text-align: center !important;
       border: 1px solid var(--table-border) !important;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      #Dashboard .card {
+        flex: 1 1 calc(50% - 20px);
+      }
+      
+      .charts-row {
+        flex-direction: column;
+      }
+      
+      .chart-container {
+        flex: 1 1 100%;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .header {
+        padding: 32px 16px;
+      }
+      
+      .header h1 {
+        font-size: 1.75rem;
+      }
+      
+      .header-details {
+        flex-direction: column;
+        gap: 12px;
+      }
+      
+      .nav button {
+        padding: 12px 16px;
+        font-size: 0.9em;
+      }
+      
+      #Dashboard {
+        padding: 16px;
+      }
+      
+      #Dashboard .card {
+        flex: 1 1 100%;
+        max-width: 100%;
+      }
+      
+      #TestDetails {
+        padding: 16px;
+        overflow-x: auto;
+      }
+      
+      .filter-group {
+        flex-direction: column;
+      }
+      
+      .filter-group input {
+        width: 100%;
+      }
+      
+      .container {
+        padding: 16px;
+      }
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -865,7 +1174,6 @@ class HTMLReportGenerator {
             <th>Status <span class="filter-icon" onclick="openFilterMenu(event, 3)">&#x1F50D;</span></th>
             <th>Error <span class="filter-icon" onclick="openFilterMenu(event, 4)">&#x1F50D;</span></th>
             <th>Screenshot</th>
-            <th>Video</th>
           </tr>
         </thead>
         <tbody id="tableBody">
@@ -892,7 +1200,25 @@ class HTMLReportGenerator {
   
   <script>
     // Expose processed data to client-side.
-    window.allTestResults = ${JSON.stringify(processedTestResults)};
+    // Strip large base64 screenshot/video data from the inline JSON to avoid
+    // duplicating megabytes of binary data in the HTML (prevents out-of-memory errors).
+    // The actual <img>/<video> tags are rendered separately with the full data URLs.
+    window.allTestResults = ${JSON.stringify(processedTestResults.map(function (t) {
+      var lite = Object.assign({}, t);
+      if (lite.screenshot && lite.screenshot.startsWith('data:')) lite.screenshot = 'embedded';
+      return lite;
+    }))};
+    // Keep a separate lookup of screenshot/video data URLs keyed by test uid
+    // so the table renderer can still display them without duplicating the data in allTestResults.
+    window._mediaByUid = {};
+    ${JSON.stringify(processedTestResults.filter(function (t) {
+      return t.screenshot && t.screenshot.startsWith('data:');
+    }).map(function (t) {
+      return {
+        uid: t.uid,
+        screenshot: t.screenshot && t.screenshot.startsWith('data:') ? t.screenshot : null
+      };
+    }))}.forEach(function(m) { window._mediaByUid[m.uid] = m; });
     window.filteredResults = window.allTestResults.slice();
     window.currentPage = 1;
     window.suiteStats = ${JSON.stringify(suiteStats)};
@@ -958,17 +1284,17 @@ class HTMLReportGenerator {
       const currentData = window.filteredResults.slice(start, end);
       const tbody = document.getElementById('tableBody');
       let html = '';
+      let lastSuite = null;
       currentData.forEach(test => {
         let screenshotHTML = 'No Screenshot';
-        const dataUrl = embedScreenshot(test.screenshot);
+        // Look up the actual base64 data from the media lookup (not stored in allTestResults to save memory)
+        const media = window._mediaByUid[test.uid];
+        const screenshotSrc = media && media.screenshot ? media.screenshot : (test.screenshot && test.screenshot !== 'embedded' ? test.screenshot : null);
+        const dataUrl = embedScreenshot(screenshotSrc);
         if (dataUrl) {
           screenshotHTML = \`<img src="\${dataUrl}" class="thumbnail" alt="Screenshot for \${escapeHtml(test.testName)}" onclick="openModal(this.src)">\`;
         }
-        let videoHTML = 'No Video';
-        if (test.status === 'FAILED' && test.video && test.video.startsWith('data:')) {
-          videoHTML = '<video class="video-thumb" controls preload="none"><source src="' + test.video + '" type="video/mp4"></video>';
-        }
-        html += \`<tr data-suite="\${escapeHtml(test.suiteName || '')}" data-test-name="\${escapeHtml(test.testName || '')}" data-status="\${test.status || ''}" data-error="\${escapeHtml(test.errors ? test.errors.map(e => e.message).join(' | ') : '')}">
+        html += \`<tr data-suite="\${escapeHtml(test.suiteName || '')}" data-test-name="\${escapeHtml(test.testName || '')}" data-status="\${test.status || ''}" data-error="\${escapeHtml(test.errors ? test.errors.map(e => e.message).join(' | ') : '')}" data-uid="\${test.uid || ''}">
           <td>\${test.timestamp || ''}</td>
           <td class="suite-cell">\${escapeHtml(test.suiteName || '')}</td>
           <td>\${escapeHtml(test.testName || '')}</td>
@@ -981,13 +1307,14 @@ class HTMLReportGenerator {
               </div>\`).join('') : ''}
           </td>
           <td>\${screenshotHTML}</td>
-          <td>\${videoHTML}</td>
         </tr>\`;
       });
       tbody.innerHTML = html;
       mergeSuiteCellsAdvanced();
       renderPaginationControls();
     }
+    
+
     
     function renderPaginationControls() {
       const totalPages = Math.ceil(window.filteredResults.length / PAGE_SIZE);
@@ -1221,13 +1548,13 @@ class HTMLReportGenerator {
     function exportTableToExcel(tableID, filename = '') {
       var dataType = 'application/vnd.ms-excel';
       var style = '<style>' +
-        'table { border-collapse: collapse; width: 100%; font-family: Roboto, sans-serif; }' +
-        'table, th, td { border: 1px solid #e0e0e0; }' +
+        'table { border-collapse: collapse; width: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }' +
+        'table, th, td { border: 1px solid #E1E4E8; }' +
         'th, td { padding: 12px; text-align: center; word-wrap: break-word; white-space: normal; }' +
-        'th { background-color: #420c5a; color: #fff; font-weight: bold; }' +
-        'td.passed { background-color: #d4edda; color: #155724; }' +
-        'td.failed { background-color: #f8d7da; color: #721c24; }' +
-        'td.skipped { background-color: #fff3cd; color: #856404; }' +
+        'th { background-color: #2C3E50; color: #fff; font-weight: 600; }' +
+        'td.passed { background-color: rgba(105, 210, 184, 0.2); color: #5BC4A8; font-weight: 600; }' +
+        'td.failed { background-color: rgba(231, 76, 60, 0.2); color: #E74C3C; font-weight: 600; }' +
+        'td.skipped { background-color: rgba(243, 156, 18, 0.2); color: #F39C12; font-weight: 600; }' +
         '</style>';
       
       let htmlTable = '<table><thead><tr><th>Timestamp (GMT)</th><th>Suite Name</th><th>Test Name</th><th>Status</th><th>Error</th></tr></thead><tbody>';
@@ -1317,7 +1644,7 @@ class HTMLReportGenerator {
             labels: ['Passed', 'Failed', 'Skipped'],
             datasets: [{
               data: [${summary.passed}, ${summary.failed}, ${summary.skipped}],
-              backgroundColor: ['#28a745', '#dc3545', '#ffc107']
+              backgroundColor: ['#69D2B8', '#E74C3C', '#F39C12']
             }]
           },
           options: {
@@ -1340,29 +1667,35 @@ class HTMLReportGenerator {
           plugins: [ChartDataLabels]
         });
       } else if (type === 'suite') {
-        const suiteNames = Object.keys(${JSON.stringify(suiteStats)});
+        const suiteNames = Object.keys(window.suiteStats);
         const passPercentages = suiteNames.map(suite => {
-          const stats = ${JSON.stringify(suiteStats)}[suite];
+          const stats = window.suiteStats[suite];
           return stats.total > 0 ? parseFloat((stats.passed / stats.total * 100).toFixed(2)) : 0;
         });
         const failPercentages = suiteNames.map(suite => {
-          const stats = ${JSON.stringify(suiteStats)}[suite];
+          const stats = window.suiteStats[suite];
           return stats.total > 0 ? parseFloat((stats.failed / stats.total * 100).toFixed(2)) : 0;
+        });
+        const skippedPercentages = suiteNames.map(suite => {
+          const stats = window.suiteStats[suite];
+          const skipped = stats.total - stats.passed - stats.failed;
+          return stats.total > 0 ? parseFloat((skipped / stats.total * 100).toFixed(2)) : 0;
         });
         modalChartInstance = new Chart(ctx, {
           type: 'bar',
           data: {
             labels: suiteNames.map(name => name.length > 10 ? name.slice(0,10) + '...' : name),
             datasets: [
-              { label: 'Passed %', data: passPercentages, backgroundColor: '#28a745' },
-              { label: 'Failed %', data: failPercentages, backgroundColor: '#dc3545' }
+              { label: 'Passed %', data: passPercentages, backgroundColor: '#69D2B8' },
+              { label: 'Failed %', data: failPercentages, backgroundColor: '#E74C3C' },
+              { label: 'Skipped %', data: skippedPercentages, backgroundColor: '#F39C12' }
             ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-              title: { display: true, text: 'Suite Level Pass/Fail Percentage' },
+              title: { display: true, text: 'Suite Level Pass/Fail/Skip Percentage' },
               legend: { position: 'bottom' },
               tooltip: {
                 callbacks: {
@@ -1389,9 +1722,9 @@ class HTMLReportGenerator {
           data: {
             labels: labels,
             datasets: [
-              { label: 'Total Tests', data: totalTests, borderColor: '#007bff', fill: false },
-              { label: 'Passed', data: passed, borderColor: '#28a745', fill: false },
-              { label: 'Failed', data: failed, borderColor: '#dc3545', fill: false }
+              { label: 'Total Tests', data: totalTests, borderColor: '#4A90E2', fill: false },
+              { label: 'Passed', data: passed, borderColor: '#69D2B8', fill: false },
+              { label: 'Failed', data: failed, borderColor: '#E74C3C', fill: false }
             ]
           },
           options: {
@@ -1423,7 +1756,7 @@ class HTMLReportGenerator {
           labels: ['Passed', 'Failed', 'Skipped'],
           datasets: [{
             data: [${summary.passed}, ${summary.failed}, ${summary.skipped}],
-            backgroundColor: ['#28a745', '#dc3545', '#ffc107']
+            backgroundColor: ['#69D2B8', '#E74C3C', '#F39C12']
           }]
         },
         options: {
@@ -1457,21 +1790,27 @@ class HTMLReportGenerator {
       }
       
       const MAX_SUITES_DISPLAYED = 10;
-      const suiteNamesAll = Object.keys(${JSON.stringify(suiteStats)});
+      const suiteNamesAll = Object.keys(window.suiteStats);
       let suiteNames = suiteNamesAll;
       let passPercentagesAll = suiteNamesAll.map(suite => {
-        const stats = ${JSON.stringify(suiteStats)}[suite];
+        const stats = window.suiteStats[suite];
         return stats.total > 0 ? parseFloat((stats.passed / stats.total * 100).toFixed(2)) : 0;
       });
       let failPercentagesAll = suiteNamesAll.map(suite => {
-        const stats = ${JSON.stringify(suiteStats)}[suite];
+        const stats = window.suiteStats[suite];
         return stats.total > 0 ? parseFloat((stats.failed / stats.total * 100).toFixed(2)) : 0;
+      });
+      let skippedPercentagesAll = suiteNamesAll.map(suite => {
+        const stats = window.suiteStats[suite];
+        const skipped = stats.total - stats.passed - stats.failed;
+        return stats.total > 0 ? parseFloat((skipped / stats.total * 100).toFixed(2)) : 0;
       });
       
       if (suiteNamesAll.length > MAX_SUITES_DISPLAYED) {
           suiteNames = suiteNamesAll.slice(0, MAX_SUITES_DISPLAYED);
           passPercentagesAll = passPercentagesAll.slice(0, MAX_SUITES_DISPLAYED);
           failPercentagesAll = failPercentagesAll.slice(0, MAX_SUITES_DISPLAYED);
+          skippedPercentagesAll = skippedPercentagesAll.slice(0, MAX_SUITES_DISPLAYED);
       }
       
       const maxLabelLength = 10;
@@ -1483,15 +1822,16 @@ class HTMLReportGenerator {
         data: {
           labels: truncatedNames,
           datasets: [
-            { label: 'Passed %', data: passPercentagesAll, backgroundColor: '#28a745' },
-            { label: 'Failed %', data: failPercentagesAll, backgroundColor: '#dc3545' }
+            { label: 'Passed %', data: passPercentagesAll, backgroundColor: '#69D2B8' },
+            { label: 'Failed %', data: failPercentagesAll, backgroundColor: '#E74C3C' },
+            { label: 'Skipped %', data: skippedPercentagesAll, backgroundColor: '#F39C12' }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            title: { display: true, text: 'Suite Level Pass/Fail Percentage' },
+            title: { display: true, text: 'Suite Level Pass/Fail/Skip Percentage' },
             legend: { position: 'bottom' },
             tooltip: {
               callbacks: {
@@ -1526,9 +1866,9 @@ class HTMLReportGenerator {
         data: {
           labels: labels,
           datasets: [
-            { label: 'Total Tests', data: totalTests, borderColor: '#007bff', fill: false },
-            { label: 'Passed', data: passed, borderColor: '#28a745', fill: false },
-            { label: 'Failed', data: failed, borderColor: '#dc3545', fill: false }
+            { label: 'Total Tests', data: totalTests, borderColor: '#4A90E2', fill: false },
+            { label: 'Passed', data: passed, borderColor: '#69D2B8', fill: false },
+            { label: 'Failed', data: failed, borderColor: '#E74C3C', fill: false }
           ]
         },
         options: {

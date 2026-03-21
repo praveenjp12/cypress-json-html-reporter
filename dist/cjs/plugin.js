@@ -23,7 +23,7 @@ function setupJsonHtmlReporterEvents(on, config) {
     // Store maps in the root `reports` folder by default
     const REPORTS_DIR = path.join(process.cwd(), "reports");
     const SCREENSHOT_MAP_FILE = path.join(REPORTS_DIR, ".screenshot-map.json");
-    const VIDEO_MAP_FILE = path.join(REPORTS_DIR, ".video-map.json");
+
     const BROWSER_INFO_FILE = path.join(REPORTS_DIR, ".browser-info.json");
 
     // ── Browser Info ──────────────────────────────────────────────────────
@@ -52,24 +52,7 @@ function setupJsonHtmlReporterEvents(on, config) {
         return details;
     });
 
-    // ── Video Map ─────────────────────────────────────────────────────────
-    on("after:spec", (spec, results) => {
-        if (!results || !results.video || results.stats.failures === 0) return;
-        ensureDir(REPORTS_DIR);
-        const map = readMap(VIDEO_MAP_FILE);
-        const failedSuites = new Set();
-        if (results.tests) {
-            results.tests.forEach((test) => {
-                if (test.state === "failed" && test.title && test.title.length > 0) {
-                    failedSuites.add(test.title[0]);
-                }
-            });
-        }
-        failedSuites.forEach((suite) => {
-            map[suite] = results.video;
-        });
-        fs.writeFileSync(VIDEO_MAP_FILE, JSON.stringify(map, null, 2));
-    });
+
 }
 
 module.exports = { setupJsonHtmlReporterEvents };
